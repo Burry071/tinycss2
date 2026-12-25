@@ -672,6 +672,23 @@ def test_serialize_declarations():
     assert serialize(rules) == source
 
 
+@pytest.mark.parametrize(('nodes', 'expected'), [
+    (parse_declaration_list('color: red; b|)'), 'color: red; '),
+    (parse_declaration_list('a{b} b: 1px', skip_comments=True), ''),
+    (parse_rule_list('a { color: red } ]'), 'a { color: red } '),
+    (parse_stylesheet(']]'), ''),
+    ([parse_one_component_value('')], ''),
+    ([parse_one_declaration('b)')], ''),
+    ([parse_one_declaration('')], ''),
+    ([parse_one_rule('')], ''),
+    ([parse_one_component_value('a b')], ''),
+    ([parse_one_rule('a {} b {}')], ''),
+])
+def test_serialize_parse_errors(nodes, expected):
+    assert any(node.type == 'error' for node in nodes)
+    assert serialize(nodes) == expected
+
+
 def test_serialize_rules_with_functions():
     source = '''
         foo#bar.baz {
